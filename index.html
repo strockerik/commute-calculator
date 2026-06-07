@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Commute Truth Calculator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            color: #1a2530;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 4px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #444;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            background-color: #fafafa;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        input[type="range"] {
+            flex: 1;
+            accent-color: #007aff;
+        }
+        .slider-value {
+            font-size: 14px;
+            font-weight: bold;
+            width: 70px;
+            text-align: right;
+        }
+        .checkbox-card {
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .checkbox-card:hover {
+            background-color: #f0f4f8;
+        }
+        .checkbox-card input {
+            margin-top: 3px;
+            transform: scale(1.2);
+            accent-color: #d9534f;
+        }
+        .checkbox-label-txt {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        .checkbox-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        .results-box {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 24px;
+            border-left: 5px solid #007aff;
+        }
+        .results-box.danger {
+            border-left-color: #d9534f;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 15px;
+        }
+        .highlight-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-top: 1px solid #e5e5e5;
+            margin-top: 8px;
+        }
+        .saved-time {
+            font-size: 22px;
+            font-weight: 800;
+            color: #2b8a3e;
+        }
+        .risk-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: #c92a2a;
+        }
+        
+        /* Explanation Accordions */
+        details {
+            background-color: #f1f3f5;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        summary {
+            padding: 12px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1a2530;
+            list-style: none;
+            position: relative;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary::after {
+            content: '+';
+            position: absolute;
+            right: 16px;
+            font-size: 18px;
+            line-height: 1;
+        }
+        details[open] summary::after {
+            content: '−';
+        }
+        .details-content {
+            padding: 0 16px 16px;
+            font-size: 13px;
+            color: #495057;
+            border-top: 1px solid #e9ecef;
+            margin-top: 4px;
+            padding-top: 12px;
+        }
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>The Commute Reality Check</h1>
+    <div class="subtitle">Does driving aggressively actually save time? Let the data decide.</div>
+
+    <div class="section-title">1. Define Your Route</div>
+    
+    <div class="input-group">
+        <label for="citySelect">Metro Area (TomTom Traffic Data)</label>
+        <select id="citySelect" onchange="updateUI()">
+            <option value="denver">Denver, CO</option>
+            <option value="atlanta">Atlanta, GA</option>
+            <option value="chicago">Chicago, IL</option>
+            <option value="dallas">Dallas-Fort Worth, TX</option>
+            <option value="houston">Houston, TX</option>
+            <option value="la">Los Angeles, CA</option>
+            <option value="nyc">New York City, NY</option>
+            <option value="average">National Average (Other)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="distance">Total Commute Distance (One Way)</label>
+        <div class="slider-container">
+            <input type="range" id="distance" min="2" max="50" value="15" step="0.5" oninput="updateUI()" onchange="updateUI()">
+            <span class="slider-value" id="distanceVal">15.0 mi</span>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="highwaySplit">Route Type (Highway vs. Local Streets)</label>
+        <div class="slider-container">
+            <input type="range" id="highwaySplit" min="0" max="100" value="55" step="5" oninput="updateUI()" onchange="updateUI()">
+            <span class="slider-value" id="splitVal">55% Hwy</span>
+        </div>
+    </div>
+
+    <div class="section-title">2. Choose Aggressive Maneuvers</div>
+
+    <label class="checkbox-card">
+        <input type="checkbox" id="tacticWeave" checked onchange="updateUI()">
+        <div>
+            <div class="checkbox-label-txt">Weaving & Tailgating on Highway</div>
+            <div class="checkbox-desc">Constantly changing lanes to fight past pockets of traffic.</div>
+        </div>
+    </label>
+
+    <label class="checkbox-card">
+        <input type="checkbox" id="tacticStops" checked onchange="updateUI()">
+        <div>
+            <div class="checkbox-label-txt">Rolling Neighborhood Stop Signs</div>
+            <div class="checkbox-desc">Slowing down to 5 mph instead of making a complete 4-second stop.</div>
+        </div>
+    </label>
+
+    <label class="checkbox-card">
+        <input type="checkbox" id="tacticYellow" checked onchange="updateUI()">
+        <div>
+            <div class="checkbox-label-txt">Gun it Through a Stale Yellow Light</div>
+            <div class="checkbox-desc">Beating exactly one red light cycle on surface streets.</div>
+        </div>
+    </label>
+
+    <div class="section-title">3. The Real-World Verdict</div>
+    
+    <div class="results-box">
+        <div class="stat-row">
+            <span>Calm & Steady Driving:</span>
+            <span id="calmTime" style="font-weight:600;">-- mins</span>
+        </div>
+        <div class="stat-row">
+            <span>Aggressive Driving:</span>
+            <span id="aggressiveTime" style="font-weight:600;">-- mins</span>
+        </div>
+        <div class="highlight-row">
+            <span style="font-weight:700; align-self:center;">Total Time Saved:</span>
+            <span class="saved-time" id="timeSaved">--</span>
+        </div>
+    </div>
+
+    <div class="results-box danger">
+        <div class="stat-row">
+            <span>Crash Severity Force:</span>
+            <span class="risk-text" id="riskMult">--</span>
+        </div>
+    </div>
+
+    <div class="section-title">🧠 The "Why": Justifying the Math</div>
+    
+    <details>
+        <summary>Why doesn't highway weaving save more time?</summary>
+        <div class="details-content">
+            Traffic acts like a fluid moving through a pipe. A highway has a maximum volume capacity. When you weave and tailgate, you are simply a particle bouncing around inside that fluid. You might momentarily jump to a pocket moving 10mph faster, but you inevitably hit the next "plug" of vehicles. TomTom and traffic engineering data show that aggressive weaving in heavy traffic yields an actual average speed increase of only about 3% to 4%, because the rest of your effort is lost to braking.
+        </div>
+    </details>
+    
+    <details>
+        <summary>Why don't local streets get faster when I speed?</summary>
+        <div class="details-content">
+            Your travel time on local streets is completely dictated by "stop time"—specifically traffic light synchronization. Arterial road signals are timed on specific cycle lengths (usually 60 to 120 seconds). Speeding up between intersections just gets you to the next red light faster, where you wait for the overarching system to catch up. The math in this calculator assumes you got incredibly lucky and perfectly squeezed through *one* extra yellow light cycle.
+        </div>
+    </details>
+    
+    <details>
+        <summary>How does risk scale so aggressively?</summary>
+        <div class="details-content">
+            The danger of a crash is determined by Kinetic Energy, which follows the formula <strong>E = ½mv²</strong>. Because velocity is squared, an accident at 50mph is not simply "a little worse" than an accident at 40mph—it carries over 50% more destructive force. You are trading a massive increase in physical risk for a few handfuls of seconds.
+        </div>
+    </details>
+
+    <div class="footer">Calculations based on 2025 TomTom Traffic Index averages and standard traffic flow dynamics.</div>
+</div>
+
+<script>
+    // TomTom baseline rush hour speeds (mph)
+    const cityData = {
+        denver: { hwy: 46.0, local: 19.5 },
+        atlanta: { hwy: 44.5, local: 18.0 },
+        chicago: { hwy: 38.0, local: 15.5 },
+        dallas: { hwy: 49.0, local: 21.0 },
+        houston: { hwy: 48.5, local: 20.5 },
+        la: { hwy: 35.0, local: 16.0 },
+        nyc: { hwy: 31.0, local: 12.0 },
+        average: { hwy: 45.0, local: 19.0 }
+    };
+
+    function updateUI() {
+        var cityKey = document.getElementById('citySelect').value;
+        var BASE_HWY_SPEED = cityData[cityKey].hwy;
+        var BASE_LOCAL_SPEED = cityData[cityKey].local;
+
+        var distanceSlider = document.getElementById('distance');
+        var splitSlider = document.getElementById('highwaySplit');
+        
+        var distance = parseFloat(distanceSlider.value) || 0;
+        var hwyPercent = (parseInt(splitSlider.value) || 0) / 100;
+        
+        document.getElementById('distanceVal').textContent = distance.toFixed(1) + " mi";
+        document.getElementById('splitVal').textContent = Math.round(hwyPercent * 100) + "% Hwy";
+
+        var hwyMiles = distance * hwyPercent;
+        var localMiles = distance * (1 - hwyPercent);
+
+        var calmHwyTime = hwyMiles > 0 ? (hwyMiles / BASE_HWY_SPEED) * 60 : 0;
+        var calmLocalTime = localMiles > 0 ? (localMiles / BASE_LOCAL_SPEED) * 60 : 0;
+        var totalCalmTime = calmHwyTime + calmLocalTime;
+
+        var totalSavingsSec = 0;
+        var isWeaving = document.getElementById('tacticWeave').checked;
+        var isRolling = document.getElementById('tacticStops').checked;
+        var isGunIt = document.getElementById('tacticYellow').checked;
+
+        if (isWeaving && hwyMiles > 0) {
+            var aggressiveHwySpeed = BASE_HWY_SPEED * 1.04;
+            var aggHwyTime = (hwyMiles / aggressiveHwySpeed) * 60;
+            totalSavingsSec += (calmHwyTime - aggHwyTime) * 60;
+        }
+
+        if (isRolling && localMiles > 0) {
+            var numStops = Math.min(Math.max(Math.round(localMiles / 2), 1), 5);
+            totalSavingsSec += numStops * 2.5;
+        }
+
+        if (isGunIt && localMiles > 0) {
+            totalSavingsSec += 60;
+        }
+
+        var totalAggTime = totalCalmTime - (totalSavingsSec / 60);
+        if (totalAggTime < totalCalmTime * 0.5) {
+            totalAggTime = totalCalmTime * 0.5; 
+        }
+        
+        var realSavingsSec = Math.max(0, (totalCalmTime - totalAggTime) * 60);
+
+        document.getElementById('calmTime').textContent = totalCalmTime.toFixed(1) + " mins";
+        document.getElementById('aggressiveTime').textContent = totalAggTime.toFixed(1) + " mins";
+
+        var timeSavedTxt = document.getElementById('timeSaved');
+        if (realSavingsSec <= 0) {
+            timeSavedTxt.textContent = "0 sec";
+            timeSavedTxt.style.color = "#666";
+        } else {
+            var m = Math.floor(realSavingsSec / 60);
+            var s = Math.round(realSavingsSec % 60);
+            if (m > 0) {
+                timeSavedTxt.textContent = m + " min " + s + " sec";
+            } else {
+                timeSavedTxt.textContent = s + " sec";
+            }
+            timeSavedTxt.style.color = "#2b8a3e";
+        }
+
+        var riskMultTxt = document.getElementById('riskMult');
+        var addedRisk = 0;
+        if (isWeaving) addedRisk += 25;
+        if (isRolling) addedRisk += 5;
+        if (isGunIt) addedRisk += 15;
+        
+        if (addedRisk === 0) {
+            riskMultTxt.textContent = "Normal Base Risk";
+            riskMultTxt.style.color = "#495057";
+        } else {
+            riskMultTxt.textContent = "⚠️ +" + addedRisk + "% Higher Risk";
+            riskMultTxt.style.color = "#c92a2a";
+        }
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
